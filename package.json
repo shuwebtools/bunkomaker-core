@@ -1,0 +1,36 @@
+{
+  "name": "bunkomaker-core",
+  "version": "0.1.0",
+  "description": "Zero-dependency TypeScript core engine for Japanese vertical typesetting: O(N) Aozora Bunko ruby/kenten/footnote parser, kinsoku line-breaking with safe overhang control, tatechuyoko tokenization, and manuscript pagination metrics.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "homepage": "https://bunkomaker.com/",
+  "keywords": [
+    "typescript",
+    "tategaki",
+    "japanese-typesetting",
+    "aozora-bunko",
+    "ruby-parser",
+    "kinsoku",
+    "tatechuyoko",
+    "novel-pagination",
+    "bunko"
+  ],
+  "license": "MIT",
+  "scripts": {
+    "test": "node --experimental-strip-types --test tests/core.test.ts",
+    "build": "tsc -p tsconfig.json"
+  }
+}
