@@ -185,3 +185,18 @@ test("metrics: grid sanitization and manuscript stats", () => {
   assert.equal(stats.genko400Sheets, 1);
   assert.equal(stats.estimatedPages, 1);
 });
+
+test("scanInlineMarkupSpans stays O(N) for many footnotes followed by long ruby", () => {
+  const input = "[^1]".repeat(16000) + "漢《" + "あ".repeat(16000) + "》";
+  const t0 = performance.now();
+  const spans = scanInlineMarkupSpans(input);
+  const elapsed = performance.now() - t0;
+  assert.equal(spans.length, 16001);
+  const last = spans[spans.length - 1];
+  assert.equal(last.kind, "ruby");
+  if (last.kind === "ruby") {
+    assert.equal(last.base, "漢");
+    assert.equal(last.ruby.length, 16000);
+  }
+  assert.ok(elapsed < 200, `expected linear-time scan (<200ms), got ${elapsed.toFixed(2)}ms`);
+});

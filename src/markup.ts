@@ -205,6 +205,7 @@ export function scanInlineMarkupSpans(str: string): InlineMarkupSpan[] {
   if (nextClose === -1) nextOpen = -1;
   let nextFn = str.indexOf("[^");
 
+  let checkedOpen = -1;
   let cachedOpenForPipe = -1;
   let cachedPipeStart = -1;
   let cachedPipeMinPos = -1;
@@ -242,7 +243,8 @@ export function scanInlineMarkupSpans(str: string): InlineMarkupSpan[] {
 
     if (nextOpen === -1 && nextFn === -1) break;
 
-    if (nextOpen !== -1) {
+    if (nextOpen !== -1 && checkedOpen !== nextOpen) {
+      checkedOpen = nextOpen;
       const innerOpen = str.indexOf("《", nextOpen + 1);
       if (innerOpen !== -1 && innerOpen < nextClose) {
         nextOpen = innerOpen;
