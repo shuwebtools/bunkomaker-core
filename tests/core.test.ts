@@ -59,6 +59,42 @@ test("scanInlineMarkupSpans: explicit ruby, kanji ruby, footnote, and explicit r
   }
 });
 
+test("scanInlineMarkupSpans & tokenizeParagraph: compatibility kanji (﨑), surrogate-pair kanji (𠮟/𠮷), and 々〆ヵヶ", () => {
+  const spans = scanInlineMarkupSpans(
+    "山﨑《やまさき》を𠮟《しか》る。あ𠮷田《よしだ》と人々《ひとびと》・一ヶ月《いっかげつ》・〆切《しめきり》"
+  );
+  const rubies = spans
+    .filter((s): s is Extract<typeof s, { kind: "ruby" }> => s.kind === "ruby")
+    .map((s) => [s.base, s.ruby]);
+  assert.deepEqual(rubies, [
+    ["山﨑", "やまさき"],
+    ["𠮟", "しか"],
+    ["𠮷田", "よしだ"],
+    ["人々", "ひとびと"],
+    ["一ヶ月", "いっかげつ"],
+    ["〆切", "しめきり"],
+  ]);
+
+  // Non-Han astral characters must stop the backward scan and never become a kanji ruby base
+  const emojiSpans = scanInlineMarkupSpans("😀山﨑《やまさき》と😀《えがお》");
+  assert.equal(emojiSpans.length, 1);
+  assert.equal(emojiSpans[0].kind, "ruby");
+  if (emojiSpans[0].kind === "ruby") {
+    assert.equal(emojiSpans[0].base, "山﨑");
+    assert.equal(emojiSpans[0].ruby, "やまさき");
+  }
+
+  // End-to-end tokenization preserves surrogate-pair kanji as a single grapheme with ruby
+  const toks = tokenizeParagraph("𠮟《しか》る", true);
+  assert.deepEqual(
+    toks.map((t) => ({ text: t.text, ruby: t.ruby })),
+    [
+      { text: "𠮟", ruby: "しか" },
+      { text: "る", ruby: undefined },
+    ]
+  );
+});
+
 test("scanInlineMarkupSpans & tokenizeParagraph: O(N) performance on adversarial inputs", () => {
   const unclosedRuby = "《".repeat(32_000) + "》";
   const t0 = performance.now();

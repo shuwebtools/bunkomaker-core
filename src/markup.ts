@@ -28,7 +28,7 @@ const SKIP_INDENT_CHARS = new Set([
   "「", "『", "（", "(", "【", "　", "―", "—", "…", "＊", "※", "◇", "◆",
 ]);
 
-const isKanjiBaseChar = (ch: string) => /[\u4E00-\u9FFF々〆ヵヶ]/.test(ch);
+const isKanjiBaseChar = (ch: string) => /^[\p{Script=Han}々〆ヵヶ]$/u.test(ch);
 const isDigitChar = (ch: string) => /^[0-9０-９]$/.test(ch);
 const toHalfDigit = (ch: string) =>
   ch >= "０" && ch <= "９" ? String.fromCharCode(ch.charCodeAt(0) - 0xfee0) : ch;
@@ -299,8 +299,19 @@ export function scanInlineMarkupSpans(str: string): InlineMarkupSpan[] {
       baseStart = pipeIdx + 1;
     } else {
       let k = idxOpen - 1;
-      while (k >= pos && isKanjiBaseChar(str[k])) {
-        k -= 1;
+      while (k >= pos) {
+        let step = 1;
+        let ch = str[k];
+        const code = str.charCodeAt(k);
+        if (code >= 0xdc00 && code <= 0xdfff && k - 1 >= pos) {
+          const prev = str.charCodeAt(k - 1);
+          if (prev >= 0xd800 && prev <= 0xdbff) {
+            ch = str.slice(k - 1, k + 1);
+            step = 2;
+          }
+        }
+        if (!isKanjiBaseChar(ch)) break;
+        k -= step;
       }
       if (k + 1 < idxOpen) {
         matchStart = k + 1;
